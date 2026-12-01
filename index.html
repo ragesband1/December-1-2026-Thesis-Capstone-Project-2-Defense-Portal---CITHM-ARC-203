@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thesis Capstone Project 2 Defense Portal - CITHM ARC 203</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0066ff',
+                            600: '#0052cc',
+                            900: '#030712',
+                            gold: '#fbbf24',
+                            neon: '#00f0ff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px -5px rgba(0, 240, 255, 0.3);
+        }
+        .glow-gold {
+            box-shadow: 0 0 25px -5px rgba(251, 191, 36, 0.3);
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(31, 41, 55, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -10px rgba(0, 240, 255, 0.2);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-neon selection:text-black">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-gray-800/60 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo & Department Info -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-cyan-500/30">
+                        <i class="fa-solid font-display fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-cyan-400 font-bold block">CITHM 2026-2027</span>
+                        <h1 class="font-display text-lg font-bold text-white leading-tight">Capstone Defense Portal</h1>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#hero" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Overview</a>
+                    <a href="#vr-stage" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-vr-cardboard text-cyan-400"></i> VR Defense Hall
+                    </a>
+                    <a href="#schedule" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Defense Schedule</a>
+                    <a href="#researchers" class="text-sm font-medium text-gray-300 hover:text-cyan-400 transition-colors">Researchers & Panelists</a>
+                </div>
+
+                <!-- Quick Action Audio Controls -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button id="bgmToggleBtn" class="px-3.5 py-2 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-xs font-semibold text-cyan-300 border border-cyan-500/30 flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-music" id="bgmIcon"></i>
+                        <span id="bgmText">Ambient Synth</span>
+                    </button>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span> Room ARC 203 Active
+                    </span>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center gap-2">
+                    <button id="mobileBgmBtn" class="p-2 rounded-lg bg-gray-800 text-cyan-400">
+                        <i class="fa-solid fa-music"></i>
+                    </button>
+                    <button id="mobileMenuBtn" class="p-2 rounded-lg bg-gray-800 text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobileDrawer" class="hidden md:hidden border-t border-gray-800 bg-gray-950 px-4 pt-3 pb-6 space-y-3">
+            <a href="#hero" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">Overview</a>
+            <a href="#vr-stage" class="block px-3 py-2 rounded-md text-base font-medium text-cyan-400 hover:bg-gray-800">VR 3D Stage</a>
+            <a href="#schedule" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">Defense Schedule</a>
+            <a href="#researchers" class="block px-3 py-2 rounded-md text-base font-medium text-gray-300 hover:text-white hover:bg-gray-800">Researchers & Faculty</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+        <!-- Ambient Background Glows -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute top-1/3 right-10 w-80 h-80 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Hero Text -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-semibold tracking-wide uppercase">
+                        <i class="fa-solid fa-award text-amber-400"></i> Research in Tourism and Hospitality 2
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-none">
+                        Thesis Capstone 2 <br/>
+                        <span class="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent">Final Defense Stage</span>
+                    </h1>
+
+                    <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+                        College of International Tourism and Hospitality Management (A.Y. 2026-2027). Interactive schedule, researcher profiles, audio synthesis announcements, and WebXR Virtual Presentation Hall.
+                    </p>
+
+                    <!-- Key Info Chips -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <div class="glass-panel px-4 py-3 rounded-xl border border-gray-700 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-utensils"></i>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-xs text-gray-400 block uppercase tracking-wider font-semibold">Category</span>
+                                <span class="text-sm font-bold text-white">Food & Gastronomy 1</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel px-4 py-3 rounded-xl border border-gray-700 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-door-open"></i>
+                            </div>
+                            <div class="text-left">
+                                <span class="text-xs text-gray-400 block uppercase tracking-wider font-semibold">Assigned Venue</span>
+                                <span class="text-sm font-bold text-white">Room S203 / ARC 203</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#schedule" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm transition-all duration-200 shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-list-check"></i> Explore Defense Schedule
+                        </a>
+                        <button id="welcomeVoiceBtn" class="w-full sm:w-auto px-6 py-4 rounded-xl glass-panel hover:bg-gray-800/80 text-cyan-300 font-semibold text-sm border border-cyan-500/30 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-volume-high"></i> Play AI Speech Intro
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Hero Card / Live Timer Widget -->
+                <div class="lg:col-span-5">
+                    <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-cyan-500/20 glow-effect relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                        
+                        <div class="flex items-center justify-between pb-6 border-b border-gray-800">
+                            <div>
+                                <span class="text-xs text-cyan-400 uppercase font-bold tracking-wider">Session Status</span>
+                                <h3 class="text-xl font-bold text-white mt-1">Defense In Progress</h3>
+                            </div>
+                            <span class="px-3 py-1 bg-red-500/20 text-red-400 text-xs font-bold rounded-full border border-red-500/30 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> LIVE
+                            </span>
+                        </div>
+
+                        <!-- Defense Counter Display -->
+                        <div class="py-6 text-center">
+                            <div class="text-xs text-gray-400 uppercase tracking-widest font-semibold mb-2">Total Papers Scheduled</div>
+                            <div class="text-5xl font-extrabold text-white font-display tracking-tight text-gradient bg-gradient-to-r from-amber-400 to-cyan-400 bg-clip-text text-transparent">
+                                05 Projects
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">THM15 • THM42 • H411CLOCA • H407CLOCA</p>
+                        </div>
+
+                        <!-- Real-time Clock / Audio Visualizer Bar -->
+                        <div class="bg-gray-950/80 p-4 rounded-2xl border border-gray-800 space-y-3">
+                            <div class="flex justify-between items-center text-xs text-gray-400">
+                                <span><i class="fa-regular fa-clock mr-1 text-cyan-400"></i> Defense Clock</span>
+                                <span id="realtimeClock" class="font-mono text-cyan-300 font-bold">10:00:00 AM</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                                <div id="timerProgressBar" class="bg-gradient-to-r from-cyan-400 to-blue-600 h-full w-3/5 transition-all duration-500"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-gray-500">
+                                <span>Session Start</span>
+                                <span>ARC 203 Podium</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-gray-800/80 flex items-center justify-between text-xs text-gray-400">
+                            <span><i class="fa-solid fa-users text-cyan-400 mr-1.5"></i> 18 Researchers Listed</span>
+                            <span><i class="fa-solid fa-user-tie text-amber-400 mr-1.5"></i> 4 Panelists & Faculty</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- WEBXR / 3D INTERACTIVE VR DEFENSE HALL STAGE -->
+    <section id="vr-stage" class="py-16 bg-gray-950 border-y border-gray-800/80 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-semibold mb-2">
+                        <i class="fa-solid fa-cube"></i> Interactive 3D Canvas & WebXR Experience
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white font-display">ARC 203 Virtual Defense Hall</h2>
+                    <p class="text-gray-400 text-sm mt-1">Explore the virtual 3D room setup for Food & Gastronomy thesis presentations.</p>
+                </div>
+
+                <div class="mt-4 md:mt-0 flex flex-wrap gap-3">
+                    <button id="resetCamBtn" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-xs text-gray-200 rounded-xl border border-gray-700 flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Reset Camera
+                    </button>
+                    <button id="enterVRBtn" class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 text-white text-xs font-bold rounded-xl shadow-lg shadow-cyan-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-vr-cardboard text-lg"></i> Launch VR Simulation
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Canvas Container -->
+            <div class="relative w-full h-[450px] md:h-[550px] rounded-3xl overflow-hidden border border-cyan-500/30 glass-panel shadow-2xl">
+                <canvas id="threeCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                
+                <!-- Overlay Instructions -->
+                <div class="absolute bottom-4 left-4 bg-gray-950/80 backdrop-blur-md px-4 py-2.5 rounded-xl border border-gray-800 text-xs text-gray-300 flex items-center gap-3 pointer-events-none">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-hand-pointer text-cyan-400"></i> Click & Drag to Orbit</span>
+                    <span class="text-gray-600">|</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass-plus text-cyan-400"></i> Scroll to Zoom</span>
+                </div>
+
+                <!-- VR Active Indicator Tag -->
+                <div class="absolute top-4 right-4 bg-cyan-950/90 border border-cyan-400/40 px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span> Three.js WebXR Ready Stage
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESEARCH SEARCH & FILTER CONTROL PANEL -->
+    <section id="schedule" class="py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white font-display">Defense Presentation Schedule</h2>
+                <p class="text-gray-400 text-sm sm:text-base mt-2">Filter papers by Faculty Advisers, search by research title, or listen to automated audio summaries.</p>
+            </div>
+
+            <!-- Filter Controls Bar -->
+            <div class="glass-panel p-4 sm:p-6 rounded-2xl border border-gray-800 mb-10 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <!-- Search Input -->
+                <div class="relative w-full md:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="searchInput" placeholder="Search title, student, or section..." class="w-full bg-gray-950 text-white text-sm pl-11 pr-4 py-3 rounded-xl border border-gray-800 focus:outline-none focus:border-cyan-400 transition-colors">
+                </div>
+
+                <!-- Faculty Filter Dropdown -->
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <label for="facultyFilter" class="text-xs text-gray-400 font-semibold whitespace-nowrap"><i class="fa-solid fa-filter text-cyan-400 mr-1"></i> Faculty Adviser:</label>
+                    <select id="facultyFilter" class="w-full md:w-64 bg-gray-950 text-white text-sm px-4 py-3 rounded-xl border border-gray-800 focus:outline-none focus:border-cyan-400 transition-colors">
+                        <option value="ALL">All Advisers / Faculty</option>
+                        <option value="Dr. Rovena I. Dellova">Dr. Rovena I. Dellova</option>
+                        <option value="Dr. Danilo I M. Balsasoche">Dr. Danilo I M. Balsasoche</option>
+                        <option value="Dr. Mark Jay M. Espiritu">Dr. Mark Jay M. Espiritu</option>
+                        <option value="Ms. Minerva M. Labadan">Ms. Minerva M. Labadan</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CARDS GRID CONTAINER FOR THE 5 RESEARCH PAPERS -->
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dynamic Javascript Cards Rendering Here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- RESEARCHERS & FACULTY PANEL ROSTER SECTION -->
+    <section id="researchers" class="py-16 bg-gray-950/80 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <span class="text-xs text-amber-400 font-bold uppercase tracking-wider block mb-1">Academic Roster</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white font-display">Faculty Advisers & Researchers Profile</h2>
+                </div>
+                <div class="mt-4 md:mt-0 text-sm text-gray-400">
+                    Room Assignment: <span class="text-cyan-400 font-bold">ARC 203 (Food & Gastronomy 1)</span>
+                </div>
+            </div>
+
+            <!-- Faculty Panel Cards Grid -->
+            <div class="mb-14">
+                <h3 class="text-lg font-bold text-gray-200 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-user-tie text-amber-400"></i> Defense Panelists & Faculty Advisers
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Faculty 1 -->
+                    <div class="glass-card p-6 rounded-2xl border border-gray-800">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white text-xl font-bold mb-4 shadow-lg shadow-amber-500/20">
+                            RD
+                        </div>
+                        <h4 class="text-base font-bold text-white">Dr. Rovena I. Dellova</h4>
+                        <p class="text-xs text-amber-400 mt-0.5">Faculty Adviser / Defense Chair</p>
+                        <p class="text-xs text-gray-400 mt-3">THM15 Section • AI & Beverage Acceptance Studies</p>
+                    </div>
+
+                    <!-- Faculty 2 -->
+                    <div class="glass-card p-6 rounded-2xl border border-gray-800">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold mb-4 shadow-lg shadow-cyan-500/20">
+                            DB
+                        </div>
+                        <h4 class="text-base font-bold text-white">Dr. Danilo I M. Balsasoche</h4>
+                        <p class="text-xs text-cyan-400 mt-0.5">Faculty Adviser</p>
+                        <p class="text-xs text-gray-400 mt-3">THM42 Section • Food Consumption Behavior</p>
+                    </div>
+
+                    <!-- Faculty 3 -->
+                    <div class="glass-card p-6 rounded-2xl border border-gray-800">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold mb-4 shadow-lg shadow-indigo-500/20">
+                            ME
+                        </div>
+                        <h4 class="text-base font-bold text-white">Dr. Mark Jay M. Espiritu</h4>
+                        <p class="text-xs text-indigo-400 mt-0.5">Faculty Adviser</p>
+                        <p class="text-xs text-gray-400 mt-3">H411CLOCA Section • Digital Marketing & Hotel Brand</p>
+                    </div>
+
+                    <!-- Faculty 4 -->
+                    <div class="glass-card p-6 rounded-2xl border border-gray-800">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-xl font-bold mb-4 shadow-lg shadow-emerald-500/20">
+                            ML
+                        </div>
+                        <h4 class="text-base font-bold text-white">Ms. Minerva M. Labadan</h4>
+                        <p class="text-xs text-emerald-400 mt-0.5">Faculty Adviser</p>
+                        <p class="text-xs text-gray-400 mt-3">H407CLOCA Section • Sanitation & Customer Trust</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Student Researchers Breakdown -->
+            <div>
+                <h3 class="text-lg font-bold text-gray-200 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-users text-cyan-400"></i> Student Presenters & Candidates
+                </h3>
+                <div id="studentListContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Javascript populated student list -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-950 border-t border-gray-900 py-10 text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="font-bold text-gray-300">College of International Tourism and Hospitality Management</p>
+                <p class="mt-1">Research in Tourism and Hospitality 2 • First Semester, A.Y. 2026-2027</p>
+            </div>
+            <div class="flex items-center gap-4 text-gray-400">
+                <span class="hover:text-cyan-400 transition-colors"><i class="fa-solid fa-building-columns mr-1"></i> Room S203 / ARC 203</span>
+                <span>•</span>
+                <span class="hover:text-cyan-400 transition-colors"><i class="fa-solid fa-shield-halved mr-1"></i> Food & Gastronomy 1</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPT LOGIC -->
+    <script>
+        // -------------------------------------------------------------
+        // DATA SOURCES (Parsed from Provided Docx PDF Context)
+        // -------------------------------------------------------------
+        const defenseData = [
+            {
+                id: 1,
+                order: "Presentation #1",
+                category: "Food and Gastronomy 1",
+                title: "LEARNING IN THE AGE OF ARTIFICIAL INTELLIGENCE: HOSPITALITY STUDENTS' USAGE FOR ACADEMIC PURPOSES",
+                faculty: "Dr. Rovena I. Dellova",
+                section: "THM15",
+                room: "ARC 203",
+                students: ["Carlos, Michael Jay", "Cruz, Joenard Cyril", "Dela Cruz, Joanna Mae"],
+                color: "from-blue-500 to-cyan-500",
+                badgeBg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
+            },
+            {
+                id: 2,
+                order: "Presentation #2",
+                category: "Food and Gastronomy 1",
+                title: "FACTORS AFFECTING STUDENT FOOD CONSUMPTION BEHAVIOR WITHIN THE WALLED CITY OF INTRAMUROS TOWARDS HEALTHY AND BUDGET-FRIENDLY FOOD PRACTICES",
+                faculty: "Dr. Danilo I M. Balsasoche",
+                section: "THM42",
+                room: "ARC 203",
+                students: ["Arcigal, Dennise Breanna B.", "Casipit, Cassandra Bianca G.", "Celmar, Clarence Andre L.", "Sagun, Jayienn Clare G."],
+                color: "from-amber-500 to-orange-500",
+                badgeBg: "bg-amber-500/10 text-amber-400 border-amber-500/30"
+            },
+            {
+                id: 3,
+                order: "Presentation #3",
+                category: "Food and Gastronomy 1",
+                title: "THE DIGITAL MARKETING STRATEGIES AND HOTEL BRAND AWARENESS AMONG SELECTED BOUTIQUE HOTELS WITHIN MANILA, PHILIPPINES",
+                faculty: "Dr. Mark Jay M. Espiritu",
+                section: "H411CLOCA",
+                room: "ARC 203",
+                students: ["Buaya, Paula Dianne C.", "Perez, John Paul P.", "Pombo, Jhero Jade Jazmin", "Zabala, Jeru Nathaniel R."],
+                color: "from-purple-500 to-indigo-500",
+                badgeBg: "bg-indigo-500/10 text-indigo-400 border-indigo-500/30"
+            },
+            {
+                id: 4,
+                order: "Presentation #4",
+                category: "Food and Gastronomy 1",
+                title: "SANITATION PRACTICES OF FOOD VENDORS IN INTRAMUROS AND THEIR IMPACT ON CUSTOMER TRUST",
+                faculty: "Ms. Minerva M. Labadan",
+                section: "H407CLOCA",
+                room: "ARC 203",
+                students: ["Fernando, Danielle I.", "Junio, Jessel Ann L.", "Manaig, Jane Rhoanne T.", "Soriano, Keith Rosh S."],
+                color: "from-emerald-500 to-teal-500",
+                badgeBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+            },
+            {
+                id: 5,
+                order: "Presentation #5",
+                category: "Food and Gastronomy 1",
+                title: "THE ACCEPTABILITY OF GINGER BUG SODA AMONG GENERATION Z STUDENTS: AN INTRODUCTION TO ALTERNATIVE CARBONATED BEVERAGE",
+                faculty: "Dr. Rovena I. Dellova",
+                section: "THM15",
+                room: "ARC 203",
+                students: ["Avila, Eunice Faith J.", "Bautista, Renemids Angelo", "Gargoles, Kyle Louise", "Naval, Vince"],
+                color: "from-pink-500 to-rose-500",
+                badgeBg: "bg-rose-500/10 text-rose-400 border-rose-500/30"
+            }
+        ];
+
+        // -------------------------------------------------------------
+        // RENDER RESEARCH PROJECT CARDS
+        // -------------------------------------------------------------
+        function renderProjects(filteredData) {
+            const grid = document.getElementById('projectsGrid');
+            grid.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 glass-panel rounded-2xl border border-gray-800">
+                        <i class="fa-solid fa-folder-open text-4xl text-gray-600 mb-3"></i>
+                        <p class="text-gray-400 text-sm">No research projects match your search or filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "glass-card rounded-3xl p-6 flex flex-col justify-between border border-gray-800 relative group overflow-hidden";
+                
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <!-- Top Badges -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-md text-xs font-bold ${item.badgeBg} border">
+                                ${item.order}
+                            </span>
+                            <span class="text-xs text-gray-400 font-mono bg-gray-900/80 px-2.5 py-1 rounded-md border border-gray-800">
+                                ${item.section}
+                            </span>
+                        </div>
+
+                        <!-- Title -->
+                        <h3 class="text-base font-bold text-white leading-snug group-hover:text-cyan-300 transition-colors">
+                            ${item.title}
+                        </h3>
+
+                        <!-- Faculty Adviser -->
+                        <div class="pt-2 border-t border-gray-800/60 flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xs font-bold">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase text-gray-500 font-bold block leading-none">Faculty Adviser</span>
+                                <span class="text-xs font-semibold text-gray-300">${item.faculty}</span>
+                            </div>
+                        </div>
+
+                        <!-- Researchers List -->
+                        <div class="space-y-1.5 pt-2">
+                            <span class="text-[10px] uppercase text-gray-500 font-bold block">Researchers</span>
+                            <ul class="space-y-1">
+                                ${item.students.map(std => `
+                                    <li class="text-xs text-gray-400 flex items-center gap-2">
+                                        <i class="fa-solid fa-circle-dot text-[8px] text-cyan-400"></i> ${std}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Toolbar -->
+                    <div class="pt-6 mt-6 border-t border-gray-800 flex items-center justify-between gap-2">
+                        <button onclick="speakAnnouncement('${escapeString(item.title)}', '${escapeString(item.faculty)}', '${escapeString(item.section)}')" 
+                                class="w-full py-2.5 px-3 rounded-xl bg-gray-800/80 hover:bg-cyan-950 text-cyan-300 hover:text-cyan-200 border border-cyan-500/30 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                            <i class="fa-solid fa-volume-high"></i> Announce Speech
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function escapeString(str) {
+            return str.replace(/'/g, "\\'");
+        }
+
+        // -------------------------------------------------------------
+        // RENDER STUDENT RESEARCHERS ROSTER
+        // -------------------------------------------------------------
+        function renderStudentsRoster() {
+            const container = document.getElementById('studentListContainer');
+            container.innerHTML = '';
+
+            let allStudents = [];
+            defenseData.forEach(d => {
+                d.students.forEach(s => {
+                    allStudents.push({ name: s, section: d.section, title: d.title });
+                });
+            });
+
+            allStudents.forEach(st => {
+                const el = document.createElement('div');
+                el.className = "glass-panel p-3.5 rounded-xl border border-gray-800/80 flex items-center gap-3";
+                el.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg bg-gray-800 text-gray-300 flex items-center justify-center font-bold text-xs">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h5 class="text-xs font-bold text-gray-200 truncate">${st.name}</h5>
+                        <p class="text-[10px] text-cyan-400 font-mono">${st.section}</p>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // Search & Filter Listeners
+        document.getElementById('searchInput').addEventListener('input', filterData);
+        document.getElementById('facultyFilter').addEventListener('change', filterData);
+
+        function filterData() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const facultyVal = document.getElementById('facultyFilter').value;
+
+            const filtered = defenseData.filter(item => {
+                const matchesSearch = item.title.toLowerCase().includes(searchVal) ||
+                                      item.students.some(s => s.toLowerCase().includes(searchVal)) ||
+                                      item.section.toLowerCase().includes(searchVal);
+                
+                const matchesFaculty = (facultyVal === 'ALL') || (item.faculty === facultyVal);
+
+                return matchesSearch && matchesFaculty;
+            });
+
+            renderProjects(filtered);
+        }
+
+        // -------------------------------------------------------------
+        // WEB SPEECH API (AI VOICE SYNTHESIS)
+        // -------------------------------------------------------------
+        function speakAnnouncement(title, faculty, section) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop any active speech
+                
+                const text = `Now presenting: ${title}. Under section ${section}, advised by ${faculty}. Presentation venue is Room ARC 203.`;
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.95;
+                utterance.pitch = 1.0;
+                
+                // Try finding an English voice
+                const voices = window.speechSynthesis.getVoices();
+                const engVoice = voices.find(v => v.lang.includes('en'));
+                if (engVoice) utterance.voice = engVoice;
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Speech Synthesis API is not supported in this browser.");
+            }
+        }
+
+        document.getElementById('welcomeVoiceBtn').addEventListener('click', () => {
+            speakAnnouncement(
+                "Welcome to the College of International Tourism and Hospitality Management Capstone Project 2 Defense Portal. Room ARC 203 is now ready for Food and Gastronomy presentations.",
+                "Dr. Rovena Dellova and Faculty Panel",
+                "CITHM 2026-2027"
+            );
+        });
+
+        // -------------------------------------------------------------
+        // AUDIO SYNTH BACKGROUND MUSIC (WEB AUDIO API)
+        // -------------------------------------------------------------
+        let audioCtx = null;
+        let isBgmPlaying = false;
+        let bgmInterval = null;
+
+        function toggleBGM() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            if (isBgmPlaying) {
+                clearInterval(bgmInterval);
+                isBgmPlaying = false;
+                document.getElementById('bgmText').innerText = 'Ambient Synth';
+                document.getElementById('bgmIcon').className = 'fa-solid fa-music';
+            } else {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                isBgmPlaying = true;
+                document.getElementById('bgmText').innerText = 'Playing Synth...';
+                document.getElementById('bgmIcon').className = 'fa-solid fa-pause text-cyan-400';
+                
+                // Play ambient scale chord sequence
+                const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C major pentatonic
+                let step = 0;
+
+                bgmInterval = setInterval(() => {
+                    if (!isBgmPlaying) return;
+                    playSynthNote(scale[step % scale.length]);
+                    step++;
+                }, 800);
+            }
+        }
+
+        function playSynthNote(freq) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.2);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.5);
+            } catch(e) {}
+        }
+
+        document.getElementById('bgmToggleBtn').addEventListener('click', toggleBGM);
+        document.getElementById('mobileBgmBtn').addEventListener('click', toggleBGM);
+
+        // -------------------------------------------------------------
+        // THREE.JS 3D VIRTUAL DEFENSE HALL & WEBXR SETUP
+        // -------------------------------------------------------------
+        let scene, camera, renderer, podiumMesh, stageGroup;
+        let isMouseDown = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        function initThreeJS() {
+            const canvas = document.getElementById('threeCanvas');
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x030712);
+            scene.fog = new THREE.FogExp2(0x030712, 0.03);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+            camera.position.set(0, 4, 10);
+            camera.lookAt(0, 1.5, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.xr.enabled = true; // Enable WebXR standard
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const spotLight = new THREE.SpotLight(0x00f0ff, 2);
+            spotLight.position.set(0, 10, 5);
+            spotLight.angle = Math.PI / 4;
+            spotLight.penumbra = 0.8;
+            scene.add(spotLight);
+
+            const goldLight = new THREE.PointLight(0xfbbf24, 1.5, 15);
+            goldLight.position.set(-4, 3, -2);
+            scene.add(goldLight);
+
+            // Stage Group
+            stageGroup = new THREE.Group();
+
+            // Floor Grid / Stage
+            const floorGeo = new THREE.CylinderGeometry(8, 8.5, 0.4, 32);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.8 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.position.y = -0.2;
+            stageGroup.add(floor);
+
+            // Glowing Cyber Ring
+            const ringGeo = new THREE.TorusGeometry(7.8, 0.08, 16, 100);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = 0.02;
+            stageGroup.add(ring);
+
+            // Presentation Podium
+            const podiumGeo = new THREE.BoxGeometry(2, 2.4, 1.2);
+            const podiumMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.9, roughness: 0.2 });
+            podiumMesh = new THREE.Mesh(podiumGeo, podiumMat);
+            podiumMesh.position.set(0, 1.2, -1);
+            stageGroup.add(podiumMesh);
+
+            // Holographic Screen Screen Background
+            const screenGeo = new THREE.PlaneGeometry(8, 4.5);
+            const screenMat = new THREE.MeshBasicMaterial({ color: 0x0066ff, wireframe: true, transparent: true, opacity: 0.4 });
+            const screen = new THREE.Mesh(screenGeo, screenMat);
+            screen.position.set(0, 4, -4);
+            stageGroup.add(screen);
+
+            // Floating 3D Cubes representing Research Projects
+            for (let i = 0; i < 5; i++) {
+                const cubeGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+                const cubeMat = new THREE.MeshStandardMaterial({ 
+                    color: i % 2 === 0 ? 0x00f0ff : 0xfbbf24, 
+                    wireframe: false,
+                    roughness: 0.2
+                });
+                const cube = new THREE.Mesh(cubeGeo, cubeMat);
+                const angle = (i / 5) * Math.PI * 2;
+                cube.position.set(Math.cos(angle) * 4, 2 + Math.sin(i) * 0.5, Math.sin(angle) * 4);
+                cube.userData = { speed: 0.01 + i * 0.005 };
+                stageGroup.add(cube);
+            }
+
+            scene.add(stageGroup);
+
+            // Render loop
+            renderer.setAnimationLoop(animate);
+
+            // Controls (Mouse Drag Orbit)
+            canvas.addEventListener('mousedown', e => {
+                isMouseDown = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            canvas.addEventListener('mousemove', e => {
+                if (!isMouseDown) return;
+                const deltaX = e.clientX - previousMousePosition.x;
+                const deltaY = e.clientY - previousMousePosition.y;
+
+                stageGroup.rotation.y += deltaX * 0.008;
+                camera.position.y = Math.max(1, Math.min(8, camera.position.y - deltaY * 0.02));
+
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', () => isMouseDown = false);
+
+            // Touch Support
+            canvas.addEventListener('touchmove', e => {
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    const deltaX = touch.clientX - previousMousePosition.x;
+                    stageGroup.rotation.y += deltaX * 0.008;
+                    previousMousePosition = { x: touch.clientX, y: touch.clientY };
+                }
+            });
+            canvas.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            });
+
+            // Resize handle
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function animate() {
+            // Animate stage floating elements
+            if (stageGroup) {
+                stageGroup.children.forEach(child => {
+                    if (child.userData && child.userData.speed) {
+                        child.rotation.x += child.userData.speed;
+                        child.rotation.y += child.userData.speed;
+                    }
+                });
+            }
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const canvas = document.getElementById('threeCanvas');
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        // Camera Reset Button
+        document.getElementById('resetCamBtn').addEventListener('click', () => {
+            camera.position.set(0, 4, 10);
+            camera.lookAt(0, 1.5, 0);
+            if (stageGroup) stageGroup.rotation.y = 0;
+        });
+
+        // WebXR VR Trigger Sim
+        document.getElementById('enterVRBtn').addEventListener('click', () => {
+            if (navigator.xr) {
+                navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+                    if (supported) {
+                        alert("WebXR VR Hardware Detected! Initiating immersive session...");
+                    } else {
+                        alert("WebXR standard active. Use mouse/touch to interact with the 3D Stage on screen.");
+                    }
+                });
+            } else {
+                alert("WebXR VR preview mode active. Drag to orbit around the defense stage.");
+            }
+        });
+
+        // -------------------------------------------------------------
+        // UTILS & REALTIME CLOCK
+        // -------------------------------------------------------------
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('realtimeClock').innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Mobile Menu Drawer Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            const drawer = document.getElementById('mobileDrawer');
+            drawer.classList.toggle('hidden');
+        });
+
+        // -------------------------------------------------------------
+        // INITIALIZATION
+        // -------------------------------------------------------------
+        window.onload = function() {
+            renderProjects(defenseData);
+            renderStudentsRoster();
+            initThreeJS();
+        };
+    </script>
+</body>
+</html>
